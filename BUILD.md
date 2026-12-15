@@ -12,8 +12,10 @@
 - FxTwitter public readback x4 on 2026-12-15 01:24 UTC: author,
   quoted pool id >= floor, bounty link + @makefunai + play code
   present, timestamps inside the window, public.
-- `main.ts` written file-by-file this session.
-- Verify: `node main.ts --selftest` (22 cases + 4 digest fixtures ok);
+- `main.ts` written file-by-file this session; one revision round
+  after the first check (opening-time snowflake layer: entry ids must
+  decode at/after 2026-12-14T20:00:00Z, plus its selftest case).
+- Verify: `node main.ts --selftest` (23 cases + 4 digest fixtures ok);
   two runs into separate output dirs byte-identical and equal to
   POSTS.json (248 bytes, sha256
   e40267605d59d5a5ec10e0b33177552c43cdf2a13b3107e330a4316e29aef646).

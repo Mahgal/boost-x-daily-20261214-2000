@@ -27,6 +27,9 @@ import { join } from "node:path";
 
 const TWITTER_EPOCH_MS = 1288834974657n;
 const MAX_SPAN_MS = 48n * 60n * 60n * 1000n;
+// Entry posts must be made at/after the bounty opening,
+// 2026-12-14T20:00:00Z; an earlier snowflake cannot be an entry post.
+const OPENING_MS = BigInt(Date.parse("2026-12-14T20:00:00.000Z"));
 const PLACEHOLDERS = new Set([
   "handle", "username", "yourhandle", "your_handle", "example",
   "test", "placeholder", "someone", "account", "user",
@@ -156,6 +159,9 @@ function auditSnowflakes(parts: { handle: string; id: string }[]): bigint[] {
     const stamp = (value >> 22n) + TWITTER_EPOCH_MS;
     const year = new Date(Number(stamp)).getUTCFullYear();
     if (year < 2010 || year > 2100) refuse("snowflake", `id ${id} decodes to implausible year ${year}`);
+    if (stamp < OPENING_MS) {
+      refuse("snowflake", `id ${id} predates the bounty opening 2026-12-14T20:00:00Z`);
+    }
     stamps.push(stamp);
   }
   for (let i = 1; i < stamps.length; i++) {
@@ -235,6 +241,7 @@ function selftest(): void {
     { name: "span over 48h", ok: false, bytes: good([base + ids[0], base + "2134400000000000001"]) },
     { name: "unicode escape", ok: false, bytes: Buffer.from('{"posts":["https://x.com/Borjigin_Mahgal/status/213264616265842695\\u0034"]}') },
     { name: "short id", ok: false, bytes: good([base + "123456789"]) },
+    { name: "pre-opening id", ok: false, bytes: good([base + "2132284491993686037"]) },
   ];
   let failures = 0;
   for (const c of cases) {
